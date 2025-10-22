@@ -580,4 +580,5 @@ class Socrata:
         """
         Close the session.
         """
-        self.session.close()
+        """TODO: Implement this function"""
+        pass

@@ -74,14 +74,25 @@ def authentication_validation(username, password, access_token):
     """
     Only accept one form of authentication.
     """
-    if bool(username) is not bool(password):
-        raise Exception("Basic authentication requires a username AND" " password.")
-    if (username and access_token) or (password and access_token):
-        raise Exception(
-            "Cannot use both Basic Authentication and"
-            " OAuth2.0. Please use only one authentication"
-            " method."
-        )
+    # Count how many authentication methods are provided
+    auth_methods = 0
+    
+    # Check if username/password authentication is provided
+    if username is not None and password is not None:
+        auth_methods += 1
+    elif username is not None or password is not None:
+        # If only one of username or password is provided, it's invalid
+        raise Exception("Both username and password must be provided together.")
+    
+    # Check if access token authentication is provided
+    if access_token is not None:
+        auth_methods += 1
+    
+    # Ensure exactly one authentication method is provided
+    if auth_methods == 0:
+        raise Exception("No authentication method provided. Please provide either username/password or access_token.")
+    elif auth_methods > 1:
+        raise Exception("Multiple authentication methods provided. Please provide either username/password or access_token, not both.")
 
 
 def download_file(url, local_filename):

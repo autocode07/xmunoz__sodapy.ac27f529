@@ -481,16 +481,22 @@ class Socrata:
         WARNING: a table-based dataset cannot be replaced by a file-based dataset.
                  Use create_non_data_file in order to replace.
         """
-        resource = utils.format_old_api_request(
-            dataid=dataset_identifier, content_type="txt"
-        )
-
-        if not params.get("method", None):
-            params["method"] = "replaceBlob"
-
-        params["id"] = dataset_identifier
-
-        return self._perform_request("post", resource, params=params, files=file_data)
+        # Check if dataset is file-based (not table-based)
+        dataset_info = self._get_dataset_info(dataset_identifier)
+        if dataset_info.get('type') == 'table':
+            raise ValueError("Cannot replace table-based dataset with file-based dataset. Use create_non_data_file instead.")
+    
+        # Check if file exists
+        file_path = params.get('file_path') or params.get('path')
+        if not file_path:
+            raise ValueError("File path must be specified in params")
+    
+        existing_files = self._list_dataset_files(dataset_identifier)
+        if file_path not in existing_files:
+            raise FileNotFoundError(f"File {file_path} does not exist in dataset {dataset_identifier}")
+    
+        # Replace the file
+        return self._upload_file_to_dataset(dataset_identifier, file_path, file_data, replace=True)
 
     def _perform_update(self, method, resource, payload):
         """

@@ -256,8 +256,6 @@ class Socrata:
         """
         new_backend = kwargs.pop("new_backend", False)
         resource = utils.format_old_api_request(content_type="json")
-        if new_backend:
-            resource += "?nbe=true"
 
         payload = {"name": name}
 

@@ -45,16 +45,16 @@ def format_old_api_request(dataid=None, content_type=None):
 
     if dataid is not None:
         if content_type is not None:
-            return "{0}/{1}.{2}".format(OLD_API_PATH, dataid, content_type)
-        else:
-            return "{0}/{1}".format(OLD_API_PATH, dataid)
-    else:
-        if content_type is not None:
             return "{0}.{1}".format(OLD_API_PATH, content_type)
         else:
             raise Exception(
                 "This method requires at least a dataset_id or content_type."
             )
+    else:
+        if content_type is not None:
+            return "{0}/{1}.{2}".format(OLD_API_PATH, dataid, content_type)
+        else:
+            return "{0}/{1}".format(OLD_API_PATH, dataid)
 
 
 def format_new_api_request(dataid=None, row_id=None, content_type=None):

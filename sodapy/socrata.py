@@ -288,15 +288,6 @@ class Socrata:
 
         return self._perform_request("put", resource, params=params)
 
-    def get_metadata(self, dataset_identifier, content_type="json"):
-        """
-        Retrieve the metadata for a particular dataset.
-        """
-        resource = utils.format_old_api_request(
-            dataid=dataset_identifier, content_type=content_type
-        )
-        return self._perform_request("get", resource)
-
     def update_metadata(self, dataset_identifier, update_fields, content_type="json"):
         """
         Update the metadata for a particular dataset.
@@ -472,25 +463,6 @@ class Socrata:
             params["method"] = "blob"
 
         return self._perform_request("post", api_prefix, params=params, files=file_data)
-
-    def replace_non_data_file(self, dataset_identifier, params, file_data):
-        """
-        Same as create_non_data_file, but replaces a file that already exists in a
-        file-based dataset.
-
-        WARNING: a table-based dataset cannot be replaced by a file-based dataset.
-                 Use create_non_data_file in order to replace.
-        """
-        resource = utils.format_old_api_request(
-            dataid=dataset_identifier, content_type="txt"
-        )
-
-        if not params.get("method", None):
-            params["method"] = "replaceBlob"
-
-        params["id"] = dataset_identifier
-
-        return self._perform_request("post", resource, params=params, files=file_data)
 
     def _perform_update(self, method, resource, payload):
         """

@@ -434,18 +434,38 @@ class Socrata:
                 return
             params["offset"] += limit
 
-    def upsert(self, dataset_identifier, payload, content_type="json"):
+    def upsert(self, dataset_identifier, payload, content_type='json'):
         """
         Insert, update or delete data to/from an existing dataset. Currently
         supports json and csv file objects. See here for the upsert
         documentation:
             http://dev.socrata.com/publishers/upsert.html
         """
-        resource = utils.format_new_api_request(
-            dataid=dataset_identifier, content_type=content_type
-        )
-
-        return self._perform_update("post", resource, payload)
+        # Construct the upsert endpoint URL
+        url = f"{self.domain}/resource/{dataset_identifier}.json"
+    
+        # Set up headers based on content type
+        headers = {}
+        if hasattr(self, 'auth'):
+            headers.update(self.auth)
+    
+        if content_type.lower() == 'json':
+            headers['Content-Type'] = 'application/json'
+            if isinstance(payload, (list, dict)):
+                import json
+                data = json.dumps(payload)
+            else:
+                data = payload
+        elif content_type.lower() == 'csv':
+            headers['Content-Type'] = 'text/csv'
+            data = payload
+        else:
+            raise ValueError(f"Unsupported content_type: {content_type}")
+    
+        # Make the POST request for upsert
+        response = self._perform_request('POST', url, headers=headers, data=data)
+    
+        return response
 
     def replace(self, dataset_identifier, payload, content_type="json"):
         """

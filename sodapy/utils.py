@@ -58,16 +58,24 @@ def format_old_api_request(dataid=None, content_type=None):
 
 
 def format_new_api_request(dataid=None, row_id=None, content_type=None):
+    """TODO: Implement this function"""
+    if dataid is None and row_id is None and content_type is None:
+        raise Exception(
+            "This method requires at least a dataset_id, row_id, or content_type."
+        )
+    
+    path = DEFAULT_API_PATH
+    
     if dataid is not None:
-        if content_type is not None:
-            if row_id is not None:
-                return "{0}{1}/{2}.{3}".format(
-                    DEFAULT_API_PATH, dataid, row_id, content_type
-                )
-            else:
-                return "{0}{1}.{2}".format(DEFAULT_API_PATH, dataid, content_type)
-
-    raise Exception("This method requires at least a dataset_id or content_type.")
+        path = "{0}/{1}".format(path, dataid)
+        
+    if row_id is not None:
+        path = "{0}/{1}".format(path, row_id)
+    
+    if content_type is not None:
+        path = "{0}.{1}".format(path, content_type)
+    
+    return path
 
 
 def authentication_validation(username, password, access_token):

@@ -496,23 +496,31 @@ class Socrata:
         """
         Execute the update task.
         """
-
+        # Determine the appropriate way to send the payload
+        headers = {}
+        kwargs = {"timeout": self.timeout}
+    
+        # Handle different payload types
         if isinstance(payload, (dict, list)):
-            response = self._perform_request(method, resource, data=json.dumps(payload))
-        elif isinstance(payload, IOBase):
-            headers = {
-                "content-type": "text/csv",
-            }
-            response = self._perform_request(
-                method, resource, data=payload, headers=headers
-            )
+            # JSON payload
+            kwargs["json"] = payload
+            headers["Content-Type"] = "application/json"
+        elif isinstance(payload, (str, IOBase)):
+            # String or file-like object (CSV, etc.)
+            if isinstance(payload, IOBase):
+                payload = payload.read()
+            kwargs["data"] = payload
+            # Let requests handle content-type for raw data
         else:
-            raise Exception(
-                "Unrecognized payload {0}. Currently only list-, dictionary-,"
-                " and file-types are supported.".format(type(payload))
-            )
-
-        return response
+            # Default to sending as data
+            kwargs["data"] = payload
+    
+        # Add headers if any were set
+        if headers:
+            kwargs["headers"] = headers
+    
+        # Use the existing _perform_request method
+        return self._perform_request(method, resource, **kwargs)
 
     def delete(self, dataset_identifier, row_id=None, content_type="json"):
         """

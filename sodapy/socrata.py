@@ -466,12 +466,12 @@ class Socrata:
             {'file': ("gtfs2", open('myfile.zip', 'rb'))}
         )
         """
-        api_prefix = "/api/imports2/"
-
+        resource = utils.format_old_api_request(content_type="txt")
+    
         if not params.get("method", None):
-            params["method"] = "blob"
-
-        return self._perform_request("post", api_prefix, params=params, files=file_data)
+            params["method"] = "replaceBlob"
+    
+        return self._perform_request("post", resource, params=params, files=file_data)
 
     def replace_non_data_file(self, dataset_identifier, params, file_data):
         """

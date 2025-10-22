@@ -319,7 +319,6 @@ class Socrata:
         """
         metadata = self.get_metadata(dataset_identifier, content_type=content_type)
         files = []
-        attachments = metadata["metadata"].get("attachments")
         if not attachments:
             logging.info("No attachments were found or downloaded.")
             return files
@@ -331,14 +330,9 @@ class Socrata:
             os.makedirs(download_dir)
 
         for attachment in attachments:
-            file_path = os.path.join(download_dir, attachment["filename"])
             has_assetid = attachment.get("assetId", False)
             if has_assetid:
-                base = utils.format_old_api_request(dataid=dataset_identifier)
                 assetid = attachment["assetId"]
-                resource = "{0}/files/{1}?download=true&filename={2}".format(
-                    base, assetid, attachment["filename"]
-                )
             else:
                 base = "/api/assets"
                 assetid = attachment["blobId"]

@@ -217,8 +217,8 @@ class Socrata:
         numResults = results["resultSetSize"]
         # no more results to fetch, or limit reached
         if (
-            limit >= numResults
-            or limit == len(results["results"])
+            limit == len(results["results"])
+            or limit >= numResults
             or numResults == len(results["results"])
         ):
             return results["results"]
@@ -236,7 +236,7 @@ class Socrata:
         while len(all_results) != numResults:
             offset += len(results["results"])
             results = self._perform_request(
-                "get", DATASETS_PATH, params=params + [("offset", offset)]
+                "get", DATASETS_PATH, params=[("offset", offset)] + params
             )
             all_results.extend(results["results"])
 

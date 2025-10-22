@@ -569,10 +569,7 @@ class Socrata:
         elif re.match(r"application\/rdf\+xml", content_type):
             return response.content
         elif re.match(r"text\/plain", content_type):
-            try:
-                return json.loads(response.text)
-            except ValueError:
-                return response.text
+            pass
         else:
             raise Exception("Unknown response format: {0}".format(content_type))
 
